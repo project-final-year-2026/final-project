@@ -1,0 +1,351 @@
+/**
+ * Accessibility Stylesheet
+ * Enhanced features for visually impaired and low-vision users
+ */
+
+/* ==================== Text Size Adjustment ==================== */
+
+body.text-size-small {
+    --font-size-sm: 10px;
+    --font-size-base: 12px;
+    --font-size-lg: 14px;
+    --font-size-xl: 16px;
+    --font-size-2xl: 18px;
+    --font-size-3xl: 20px;
+}
+
+body.text-size-large {
+    --font-size-sm: 14px;
+    --font-size-base: 18px;
+    --font-size-lg: 20px;
+    --font-size-xl: 24px;
+    --font-size-2xl: 28px;
+    --font-size-3xl: 36px;
+}
+
+body.text-size-xlarge {
+    --font-size-sm: 16px;
+    --font-size-base: 20px;
+    --font-size-lg: 22px;
+    --font-size-xl: 26px;
+    --font-size-2xl: 32px;
+    --font-size-3xl: 40px;
+}
+
+/* ==================== High Contrast Mode ==================== */
+
+body.high-contrast {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+body.high-contrast section {
+    background-color: #1a1a1a;
+    border-left-width: 6px;
+    border-left-color: #ffff00;
+}
+
+body.high-contrast .section-heading {
+    color: #ffff00;
+    border-bottom-color: #ffff00;
+}
+
+body.high-contrast .btn-primary {
+    background-color: #ffff00;
+    color: #000000;
+    border: 3px solid #ffff00;
+    font-weight: 700;
+}
+
+body.high-contrast .btn-primary:hover:not(:disabled) {
+    background-color: #cccc00;
+    border-color: #cccc00;
+}
+
+body.high-contrast .btn-danger {
+    background-color: #ff0000;
+    border: 3px solid #ff0000;
+}
+
+body.high-contrast .btn-secondary {
+    background-color: #00ffff;
+    color: #000000;
+    border: 3px solid #00ffff;
+}
+
+body.high-contrast .btn:focus-visible {
+    outline: 4px solid #ffff00;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(255, 255, 0, 0.3);
+}
+
+body.high-contrast .stat-value,
+body.high-contrast .object-name,
+body.high-contrast .color-primary {
+    color: #ffff00;
+}
+
+body.high-contrast .status-indicator {
+    background-color: #222222;
+    border: 2px solid #ffff00;
+}
+
+body.high-contrast input[type="text"],
+body.high-contrast input[type="number"],
+body.high-contrast select,
+body.high-contrast textarea {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    border: 3px solid #ffff00;
+}
+
+body.high-contrast input[type="text"]:focus,
+body.high-contrast input[type="number"]:focus,
+body.high-contrast select:focus,
+body.high-contrast textarea:focus {
+    border-color: #ffff00;
+    box-shadow: 0 0 0 4px rgba(255, 255, 0, 0.3);
+}
+
+/* ==================== Reader Mode (Dyslexia-Friendly) ==================== */
+
+body.reader-mode {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    letter-spacing: 0.15em;
+    word-spacing: 0.2em;
+    line-height: 1.8;
+}
+
+body.reader-mode p,
+body.reader-mode li {
+    margin-bottom: 1.5em;
+}
+
+/* ==================== Focus Indicators ==================== */
+
+.keyboard-nav *:focus-visible {
+    outline: 4px solid var(--color-primary);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(0, 102, 204, 0.2);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 4px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ==================== Reduced Motion ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==================== Screen Reader Only ==================== */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+.sr-only-focusable:active,
+.sr-only-focusable:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+}
+
+/* ==================== Increased Spacing ==================== */
+
+body.spacing-increased {
+    --spacing-xs: 8px;
+    --spacing-sm: 12px;
+    --spacing-md: 24px;
+    --spacing-lg: 32px;
+    --spacing-xl: 48px;
+    --spacing-2xl: 64px;
+}
+
+body.spacing-increased button,
+body.spacing-increased input,
+body.spacing-increased select {
+    min-height: 48px;
+    min-width: 48px;
+}
+
+/* ==================== Link Indicators ==================== */
+
+a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+body.high-contrast a {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    color: #00ffff;
+}
+
+/* ==================== Color Filters ==================== */
+
+/* Deuteranopia (Red-Green Blindness) */
+body.filter-deuteranopia {
+    filter: url(#deuteranopia-filter');
+}
+
+/* Protanopia (Red-Green Blindness) */
+body.filter-protanopia {
+    filter: url(#protanopia-filter');
+}
+
+/* Tritanopia (Blue-Yellow Blindness) */
+body.filter-tritanopia {
+    filter: url(#tritanopia-filter');
+}
+
+/* Achromatopsia (Complete Color Blindness) */
+body.filter-achromatopsia {
+    filter: grayscale(100%) contrast(1.5);
+}
+
+/* ==================== Button Enhancements ==================== */
+
+button {
+    min-height: 44px;
+    min-width: 44px;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+button:active {
+    position: relative;
+    top: 1px;
+}
+
+/* ==================== Form Field Enhancements ==================== */
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    min-width: 24px;
+    min-height: 24px;
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+/* ==================== Notification Styles ==================== */
+
+.notification {
+    padding: 16px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--color-primary);
+    border-radius: 4px;
+    background-color: rgba(0, 102, 204, 0.1);
+    color: var(--color-primary);
+}
+
+.notification.success {
+    border-left-color: var(--color-success);
+    background-color: rgba(0, 170, 0, 0.1);
+    color: var(--color-success);
+}
+
+.notification.error {
+    border-left-color: var(--color-danger);
+    background-color: rgba(204, 0, 0, 0.1);
+    color: var(--color-danger);
+}
+
+.notification.warning {
+    border-left-color: var(--color-warning);
+    background-color: rgba(255, 153, 0, 0.1);
+    color: var(--color-warning);
+}
+
+/* ==================== Tooltip Enhancements ==================== */
+
+[role="tooltip"] {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 2px solid var(--color-primary);
+    font-size: var(--font-size-sm);
+    max-width: 200px;
+}
+
+/* ==================== Mobile Accessibility ==================== */
+
+@media (max-width: 768px) {
+    button,
+    input,
+    select,
+    textarea,
+    a {
+        min-height: 48px;
+        min-width: 48px;
+        font-size: 16px;
+    }
+    
+    .control-group {
+        margin-bottom: 20px;
+    }
+    
+    label {
+        font-size: 18px;
+    }
+}
+
+/* ==================== Animation Preferences ==================== */
+
+@media (prefers-color-scheme: dark) {
+    body {
+        --bg-primary: var(--color-bg-dark);
+        --text-primary: var(--color-text-light);
+    }
+}
+
+@media (prefers-color-scheme: light) {
+    body.light-mode {
+        --bg-primary: var(--color-bg-light);
+        --text-primary: var(--color-text-dark);
+    }
+}
+
+/* ==================== Print Accessibility ==================== */
+
+@media print {
+    a[href]::after {
+        content: " (" attr(href) ")";
+    }
+    
+    button,
+    .control-buttons {
+        display: none;
+    }
+}

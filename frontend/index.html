@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Assistive System for Visually Impaired Users - Real-Time Object Detection with Audio Feedback">
+    <meta name="theme-color" content="#1a1a1a">
+    
+    <title>AI Assistive System for Visually Impaired</title>
+    
+    <!-- Accessibility Meta Tags -->
+    <meta name="accessibility" content="accessible">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/accessibility.css">
+    
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- TensorFlow.js for Browser-Based Object Detection (Optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2"></script>
+    <script>
+        // Diagnostic for TensorFlow.js loading
+        window.addEventListener('load', () => {
+            console.log('[Page] TensorFlow.js available:', typeof tf !== 'undefined');
+            console.log('[Page] COCO-SSD available:', typeof cocoSsd !== 'undefined');
+        });
+    </script>
+</head>
+<body>
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+    
+    <!-- Header -->
+    <header role="banner" class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="title">
+                        <span aria-hidden="true">🎯</span>
+                        AI Assistive Vision System
+                    </h1>
+                    <p class="subtitle">Real-Time Object Detection for Accessibility</p>
+                </div>
+                
+                <!-- Status indicator -->
+                <div class="status-indicator" id="statusIndicator" aria-live="polite">
+                    <span class="status-light" id="statusLight"></span>
+                    <span class="status-text" id="statusText">Initializing...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <div class="container">
+            
+            <!-- Control Panel -->
+            <section class="control-panel" aria-labelledby="control-heading">
+                <h2 id="control-heading" class="section-heading">Camera Controls</h2>
+                
+                <div class="control-buttons" role="group" aria-label="Camera control buttons">
+                    <!-- Start Camera Button -->
+                    <button 
+                        id="startBtn" 
+                        class="btn btn-primary btn-lg"
+                        aria-label="Start camera and object detection"
+                        title="Start streaming from your camera">
+                        <span aria-hidden="true">▶️</span>
+                        Start Camera
+                    </button>
+                    
+                    <!-- Stop Camera Button -->
+                    <button 
+                        id="stopBtn" 
+                        class="btn btn-danger btn-lg"
+                        aria-label="Stop camera"
+                        title="Stop camera and object detection"
+                        disabled>
+                        <span aria-hidden="true">⏹️</span>
+                        Stop Camera
+                    </button>
+                    
+                    <!-- Capture Screenshot Button -->
+                    <button 
+                        id="captureBtn" 
+                        class="btn btn-secondary btn-lg"
+                        aria-label="Capture screenshot"
+                        title="Take a screenshot of current frame"
+                        disabled>
+                        <span aria-hidden="true">📸</span>
+                        Capture
+                    </button>
+                </div>
+                
+                <!-- Video Display -->
+                <div class="video-container" aria-label="Live camera feed and detection results">
+                    <div class="video-wrapper">
+                        <video 
+                            id="webcam" 
+                            class="video-stream"
+                            width="640" 
+                            height="480"
+                            aria-label="Live camera feed"
+                            autoplay 
+                            playsinline>
+                        </video>
+                        <canvas 
+                            id="canvas" 
+                            class="detection-canvas" 
+                            width="640" 
+                            height="480"
+                            aria-hidden="true">
+                        </canvas>
+                    </div>
+                    
+                    <!-- Detection Results Overlay -->
+                    <div class="detection-results" aria-live="polite" aria-atomic="true">
+                        <div id="detectionInfo" class="detection-info">
+                            <p class="info-text">Waiting for camera...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Detection Results Section -->
+            <section class="results-section" aria-labelledby="results-heading">
+                <h2 id="results-heading" class="section-heading">Detected Objects</h2>
+                
+                <!-- Detected Objects List -->
+                <div class="objects-grid" id="objectsList" role="region" aria-label="List of detected objects and confidence scores">
+                    <p class="empty-state">No objects detected yet. Start the camera to begin detection.</p>
+                </div>
+                
+                <!-- Detection Statistics -->
+                <div class="stats-section" aria-labelledby="stats-heading">
+                    <h3 id="stats-heading" class="stats-title">Statistics</h3>
+                    <div class="stats-grid" role="region" aria-label="Detection statistics">
+                        <div class="stat-card">
+                            <div class="stat-label">FPS</div>
+                            <div class="stat-value" id="fpsStat">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Inference Time</div>
+                            <div class="stat-value" id="inferenceStat">0.00ms</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Objects</div>
+                            <div class="stat-value" id="totalObjectsStat">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Frames</div>
+                            <div class="stat-value" id="totalFramesStat">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Audio Controls Section -->
+            <section class="audio-section" aria-labelledby="audio-heading">
+                <h2 id="audio-heading" class="section-heading">Audio Feedback</h2>
+                
+                <div class="audio-controls" role="group" aria-label="Audio feedback options">
+                    <!-- Audio Toggle -->
+                    <div class="control-group">
+                        <label for="audioToggle" class="label-text">
+                            <input 
+                                type="checkbox" 
+                                id="audioToggle" 
+                                class="checkbox-input"
+                                checked
+                                aria-label="Enable or disable audio announcements">
+                            <span class="checkbox-label">Enable Audio Announcements</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Speech Rate Control -->
+                    <div class="control-group">
+                        <label for="speechRate" class="label-text">Speech Rate</label>
+                        <div class="slider-container">
+                            <input 
+                                type="range" 
+                                id="speechRate" 
+                                min="0.5" 
+                                max="2" 
+                                step="0.1" 
+                                value="1"
+                                class="slider-input"
+                                aria-label="Adjust speech rate for audio announcements">
+                            <span class="slider-value" id="speechRateValue">1.0x</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Volume Control -->
+                    <div class="control-group">
+                        <label for="volumeControl" class="label-text">Volume</label>
+                        <div class="slider-container">
+                            <input 
+                                type="range" 
+                                id="volumeControl" 
+                                min="0" 
+                                max="100" 
+                                value="100"
+                                class="slider-input"
+                                aria-label="Adjust volume for audio announcements">
+                            <span class="slider-value" id="volumeValue">100%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Test Audio Button -->
+                    <button 
+                        id="testAudioBtn" 
+                        class="btn btn-secondary"
+                        aria-label="Test audio announcements">
+                        <span aria-hidden="true">🔊</span>
+                        Test Audio
+                    </button>
+                </div>
+                
+                <!-- Last Announced Objects -->
+                <div class="announced-section" aria-label="Recently announced objects">
+                    <h3 class="announced-title">Last Announced Objects</h3>
+                    <div id="announcedList" class="announced-list" role="region" aria-live="polite">
+                        <p class="empty-state">No announcements yet</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Settings Section -->
+            <section class="settings-section" aria-labelledby="settings-heading">
+                <h2 id="settings-heading" class="section-heading">Settings</h2>
+                
+                <div class="settings-grid" role="group" aria-label="Application settings">
+                    <!-- Confidence Threshold -->
+                    <div class="control-group">
+                        <label for="confidenceSlider" class="label-text">Confidence Threshold</label>
+                        <div class="slider-container">
+                            <input 
+                                type="range" 
+                                id="confidenceSlider" 
+                                min="0.1" 
+                                max="0.9" 
+                                step="0.05" 
+                                value="0.5"
+                                class="slider-input"
+                                aria-label="Adjust confidence threshold for object detection">
+                            <span class="slider-value" id="confidenceValue">50%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Announcement Frequency -->
+                    <div class="control-group">
+                        <label for="announcementFrequency" class="label-text">Announcement Frequency (seconds)</label>
+                        <input 
+                            type="number" 
+                            id="announcementFrequency" 
+                            min="1" 
+                            max="10" 
+                            value="2"
+                            class="input-text"
+                            aria-label="Time between audio announcements">
+                    </div>
+                    
+                    <!-- Display Mode -->
+                    <div class="control-group">
+                        <label for="displayMode" class="label-text">Display Mode</label>
+                        <select id="displayMode" class="select-input" aria-label="Choose display mode">
+                            <option value="light">Light Mode</option>
+                            <option value="dark">Dark Mode</option>
+                            <option value="high-contrast">High Contrast</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Text Size -->
+                    <div class="control-group">
+                        <label for="textSize" class="label-text">Text Size</label>
+                        <select id="textSize" class="select-input" aria-label="Adjust text size">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                            <option value="xlarge">Extra Large</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Information Section -->
+            <section class="info-section" aria-labelledby="info-heading">
+                <h2 id="info-heading" class="section-heading">About This System</h2>
+                
+                <div class="info-content">
+                    <h3>How It Works</h3>
+                    <ol class="info-list">
+                        <li><strong>Camera Access:</strong> Click "Start Camera" to enable your webcam</li>
+                        <li><strong>Object Detection:</strong> YOLOv8 analyzes frames in real-time (30 FPS)</li>
+                        <li><strong>Audio Feedback:</strong> Detected objects are announced via text-to-speech</li>
+                        <li><strong>Continuous Monitoring:</strong> System updates detections every frame</li>
+                    </ol>
+                    
+                    <h3>Accessibility Features</h3>
+                    <ul class="info-list">
+                        <li>🎙️ <strong>Audio-First Design:</strong> Full keyboard navigation and screen reader support</li>
+                        <li>🎨 <strong>High Contrast Mode:</strong> Easier visibility for low vision users</li>
+                        <li>📏 <strong>Adjustable Text Size:</strong> Large, readable fonts</li>
+                        <li>⌨️ <strong>Keyboard Navigation:</strong> All controls accessible without mouse</li>
+                        <li>🔊 <strong>Speech Announcements:</strong> Real-time audio feedback using Web Speech API</li>
+                    </ul>
+                    
+                    <h3>Technical Details</h3>
+                    <p>
+                        <strong>Model:</strong> YOLOv8 (You Only Look Once, version 8 - ultralytics)<br>
+                        <strong>Dataset:</strong> MS COCO (Common Objects in Context)<br>
+                        <strong>Classes:</strong> 80 object categories<br>
+                        <strong>Framework:</strong> OpenCV with deep neural network module<br>
+                        <strong>Audio Engine:</strong> Web Speech API (Browser-native)
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer role="contentinfo" class="footer">
+        <div class="container">
+            <p>&copy; 2026 AI-Powered Assistive System | Final Year Engineering Project</p>
+            <p class="footer-note">Designed for accessibility and usability by visually impaired users</p>
+        </div>
+    </footer>
+    
+    <!-- Scripts -->
+    <script src="/static/js/tfjs-detection.js"></script>
+    <script src="/static/js/hybrid-detection.js"></script>
+    <script src="/static/js/audio-feedback.js"></script>
+    <script src="/static/js/detection.js"></script>
+    <script src="/static/js/accessibility.js"></script>
+    <script src="/static/js/main.js"></script>
+    
+    <!-- Fallback for older browsers -->
+    <noscript>
+        <p class="error-message">This application requires JavaScript to be enabled. Please enable JavaScript in your browser settings.</p>
+    </noscript>
+</body>
+</html>

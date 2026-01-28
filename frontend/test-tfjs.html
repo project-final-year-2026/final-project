@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TensorFlow.js Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        #status { font-size: 18px; margin: 20px 0; }
+        canvas { border: 1px solid #ccc; max-width: 640px; }
+    </style>
+</head>
+<body>
+    <h1>TensorFlow.js COCO-SSD Test</h1>
+    <div id="status">Status: Loading...</div>
+    <video id="video" width="640" height="480" style="border: 1px solid red;"></video>
+    <canvas id="canvas" width="640" height="480"></canvas>
+    
+    <script>
+        let model = null;
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let statusDiv = document.getElementById('status');
+        
+        async function loadModel() {
+            try {
+                statusDiv.innerHTML = 'Loading COCO-SSD model...';
+                model = await cocoSsd.load();
+                statusDiv.innerHTML = 'Model loaded! Starting camera...';
+                startCamera();
+            } catch (error) {
+                statusDiv.innerHTML = 'Error: ' + error.message;
+                console.error(error);
+            }
+        }
+        
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    video.play();
+                    statusDiv.innerHTML = 'Camera ready! Detecting...';
+                    detectFrame();
+                };
+            } catch (error) {
+                statusDiv.innerHTML = 'Camera error: ' + error.message;
+            }
+        }
+        
+        async function detectFrame() {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            try {
+                const predictions = await model.estimateObjects(canvas, {
+                    maxDetections: 20,
+                    scoreThreshold: 0.5
+                });
+                
+                statusDiv.innerHTML = `Detected ${predictions.length} objects<br>` +
+                    predictions.map(p => `${p.class}: ${(p.score*100).toFixed(0)}%`).join('<br>');
+                
+                // Draw boxes
+                ctx.strokeStyle = '#00FF00';
+                ctx.lineWidth = 2;
+                predictions.forEach(pred => {
+                    const [x, y, w, h] = pred.bbox;
+                    ctx.strokeRect(x, y, w, h);
+                });
+                
+            } catch (error) {
+                statusDiv.innerHTML = 'Detection error: ' + error.message;
+            }
+            
+            requestAnimationFrame(detectFrame);
+        }
+        
+        loadModel();
+    </script>
+</body>
+</html>
